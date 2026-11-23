@@ -4,13 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSIF PRISIONES · Nómina simulada</title>
-<meta property="og:type" content="website">
-<meta property="og:title" content="Simulador de nómina · CSIF PRISIONES">
-<meta property="og:description" content="Calcula tu nómina en 1 minuto. Instituciones Penitenciarias.">
-<meta property="og:image" content="https://csifprisiones-boop.github.io/nomina-csif-prisiones/preview.jpg">
-<meta property="og:url" content="https://csifprisiones-boop.github.io/nomina-csif-prisiones/">
-<meta name="twitter:card" content="summary_large_image">
-  <style>
+<style>
 :root{--verde:#1a8f32;--verde-osc:#126a24;--negro:#0b0b0b;--amar:#f2c200;--gris:#f4f6f4;--borde:#d5dbd5;--txt:#1c1f1c;--err:#b3261e}
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#fff;color:var(--txt);line-height:1.45}
@@ -3455,34 +3449,133 @@ const DATOS_RESIDENCIA_TRIENIO = [
 ["CENTRO PENITENCIARIO DE SANTA CRUZ DE LA PALMA", 30.2967, 23.4758, 19.1, 13.03, 9.8267]
 ];
 
-// ===== DATOS: EXTRAPENINSULARIDAD (CEXP, mensual) =====
-// Por tipo de puesto: [Puesto, Bloque 1.1i, Bloque 2i, Bloque 2.2i]
-const DATOS_CEXP_PUESTOS = [
-["Jefe/a de Servicios", 129.78, 65.67, 65.65],
-["Coordinador/a de Servicios de Interior", 129.76, 73.36, 73.39],
-["Encargado/a de Departamento V1", 129.77, 73.36, 73.36],
-["Servicio Interior de Vigilancia —V1—", 129.77, 73.36, 73.36],
-["Servicio Interior de Vigilancia Dos —V2—", 110.44, 81.11, 65.66],
-["Enfermero/a", 125.92, 68.75, 68.75],
-["Educador/a", 118.19, 68.74, 65.65],
-["Genérico Área Mixta", 118.16, 68.79, 65.69],
-["Jefe/a de Oficina", 125.93, 65.66, 68.72],
-["Oficina Genérico", 125.93, 36.57, 57.48]
+// ===== DATOS: EXTRAPENINSULARIDAD CEXP 2026 (importe mensual, 14 pagas; en junio y diciembre se cobra doble) =====
+// [Bloque, Puesto, Importe mensual]
+const DATOS_CEXP = [
+["1.1i", "JEFE/JEFA DE SERVICIOS", 119.81],
+["1.1i", "JEFE/JEFA DE SERVICIOS DE INFORMACIÓN Y CONTROL OPERATIVO", 119.81],
+["1.1i", "COORDINADOR/COORDINADORA DE SERVICIOS DE INTERIOR", 119.79],
+["1.1i", "ENCARGADO/ENCARGADA DE DEPARTAMENTO DE V1", 119.8],
+["1.1i", "EXPERTO / EXPERTA CINOLOGICO", 119.8],
+["1.1i", "SERVICIO INTERIOR DE VIGILANCIA", 119.8],
+["1.1i", "ENCARGADO/ENCARGADA DE SERVICIO DE V2", 101.96],
+["1.1i", "SERVICIO INTERIOR DE VIGILANCIA DOS", 101.96],
+["1.1i", "MEDICO/MEDICA", 110.87],
+["1.1i", "ENFERMERO/ENFERMERA", 116.25],
+["1.1i", "SUPERVISOR/SUPERVISORA DE ENFERMERIA", 116.25],
+["1.1i", "JURISTA", 101.98],
+["1.1i", "PSICOLOGO/PSICOLOGA", 101.98],
+["1.1i", "SOCIOLOGO/SOCIOLOGA", 101.98],
+["1.1i", "EDUCADOR/EDUCADORA", 109.11],
+["1.1i", "PSICOLOGO/PSICOLOGA DE MEDIO ABIERTO", 101.97],
+["1.1i", "COORDINADOR/COORDINADORA DE SERVICIOS", 101.96],
+["1.1i", "MONITOR/MONITORA DE INFORMATICA", 109.08],
+["1.1i", "JEFE/JEFA DE SERVICIO DE GESTIÓN DE PENAS Y MEDIDAS ALTERNATIVAS", 109.11],
+["1.1i", "JEFE/JEFA DE OFICINA DE AREA MIXTA", 109.09],
+["1.1i", "JEFE/JEFA DE OFICINA DE AREA MIXTA DOS", 109.09],
+["1.1i", "GENERICO AREA MIXTA", 109.08],
+["1.1i", "JEFE/JEFA DE GABINETE DE DIRECTOR", 116.26],
+["1.1i", "JEFE/JEFA DE OFICINA", 116.26],
+["1.1i", "ESPECIALISTA DE OFICINAS", 116.22],
+["1.1i", "ESPECIALISTA DE OFICINAS (R.D.89/2001)", 116.22],
+["1.1i", "APOYO SERVICIO DE GESTIÓN DE PENAS Y MEDIDAS ALTERNATIVAS", 116.26],
+["1.1i", "ENCARGADO/ENCARGADA DE AREA ADMINISTRATIVA", 116.26],
+["1.1i", "GENERICO (R.D. 89/2001)", 116.26],
+["1.1i", "GENERICO AREA MIXTA (R.D.89/2001)", 116.26],
+["1.1i", "GENERICO OFICINAS (R.D.89/2001)", 116.26],
+["1.1i", "GENERICO SGPMA (R.D.89/2001)", 116.26],
+["1.1i", "GENERICO V2 (R.D.89/2001)", 116.26],
+["1.1i", "OFICINA GENERICO", 116.26],
+["1.1i", "OFICINA GENERICO (R.D.89/2001)", 116.26],
+["2.2i", "JEFE/JEFA DE SERVICIOS", 60.61],
+["2.2i", "COORDINADOR/COORDINADORA DE SERVICIOS DE INTERIOR", 67.75],
+["2.2i", "ENCARGADO/ENCARGADA DE DEPARTAMENTO V1", 67.72],
+["2.2i", "SERVICIO INTERIOR DE VIGILANCIA", 67.72],
+["2.2i", "SERVICIO INTERIOR DE VIGILANCIA DOS", 60.62],
+["2.2i", "ENCARGADO/ENCARGADA DE VIGILANCIA CIS", 67.72],
+["2.2i", "SERVICIO INTERIOR DE VIGILANCIA CIS", 67.72],
+["2.2i", "JEFE/JEFA DE SERVICIO MEDICO", 78.47],
+["2.2i", "MEDICO/MEDICA", 78.47],
+["2.2i", "ENFERMERO/ENFERMERA", 63.47],
+["2.2i", "ENFERMERO/ENFERMERA DE CIS", 63.47],
+["2.2i", "JURISTA", 60.64],
+["2.2i", "PSICOLOGO/PSICOLOGA", 60.64],
+["2.2i", "JURISTA DE CIS", 101.97],
+["2.2i", "PSICOLOGO/PSICOLOGA DE CIS", 101.97],
+["2.2i", "PSICOLOGO/PSICOLOGA DE MEDIO ABIERTO", 101.97],
+["2.2i", "EDUCADOR/EDUCADORA", 60.61],
+["2.2i", "COORDINADOR/COORDINADORA DE SERVICIOS", 60.62],
+["2.2i", "MONITOR/MONITORA DE INFORMATICA", 74.88],
+["2.2i", "JEFE/JEFA DE OFICINA DE AREA MIXTA", 60.61],
+["2.2i", "JEFE/JEFA DE OFICINA DE AREA MIXTA DOS", 60.61],
+["2.2i", "GENERICO AREA MIXTA", 60.64],
+["2.2i", "JEFE/JEFA DE GABINETE DE DIRECTOR", 63.48],
+["2.2i", "JEFE/JEFA DE OFICINA", 63.44],
+["2.2i", "ENCARGADO/ENCARGADA DE AREA ADMINISTRATIVA", 53.06],
+["2.2i", "GENERICO (R.D. 89/2001)", 53.06],
+["2.2i", "GENERICO AREA MIXTA (R.D.89/2001)", 53.06],
+["2.2i", "GENERICO OFICINAS (R.D.89/2001)", 53.06],
+["2.2i", "GENERICO V2 (R.D.89/2001)", 53.06],
+["2.2i", "OFICINA GENERICO", 53.06],
+["2.2i", "OFICINA GENERICO (R.D.89/2001)", 53.06],
+["2.2i", "APOYO SERVICIO DE GESTIÓN DE PENAS Y MEDIDAS ALTERNATIVAS", 60.63],
+["2.2i", "COORDINADOR/COORDINADORA DE SERVICIOS CIS", 63.46],
+["2.2i", "COORDINADOR/COORDINADORA DE SISTEMAS DE CONTROL CIS", 63.46],
+["2i", "JEFE/JEFA DE SERVICIOS", 60.63],
+["2i", "JEFE/JEFA DE SERVICIOS CIS", 60.63],
+["2i", "COORDINADOR/COORDINADORA DE SERVICIOS DE INTERIOR", 67.72],
+["2i", "ENCARGADO/ENCARGADA DE DEPARTAMENTO V1", 67.72],
+["2i", "SERVICIO INTERIOR DE VIGILANCIA", 67.72],
+["2i", "ENCARGADO/ENCARGADA VIGILANCIA CIS", 67.72],
+["2i", "SERVICIO INTERIOR DE VIGILANCIA CIS", 67.72],
+["2i", "ENCARGADO/ENCARGADA DE SERVICIO DE V2", 74.88],
+["2i", "SERVICIO INTERIOR DE VIGILANCIA DOS", 74.88],
+["2i", "JEFE/JEFA DE SERVICIO MEDICO", 78.47],
+["2i", "MEDICO/MEDICA", 78.47],
+["2i", "MEDICO/MEDICA DE CIS", 78.47],
+["2i", "ENFERMERO/ENFERMERA", 63.47],
+["2i", "ENFERMERO/ENFERMERA DE CIS", 63.47],
+["2i", "JURISTA", 60.6],
+["2i", "PSICOLOGO/PSICOLOGA", 60.6],
+["2i", "JURISTA DE CIS", 101.97],
+["2i", "PSICOLOGO/PSICOLOGA DE CIS", 101.97],
+["2i", "PSICOLOGO/PSICOLOGA DE MEDIO ABIERTO", 101.97],
+["2i", "EDUCADOR/EDUCADORA", 63.46],
+["2i", "EDUCADOR/EDUCADORA DE CIS", 63.46],
+["2i", "JEFE/JEFA DE SERVICIO DE GESTIÓN DE PENAS Y MEDIDAS ALTERNATIVAS", 109.11],
+["2i", "COORDINADOR/COORDINADORA DE SERVICIOS", 74.89],
+["2i", "MONITOR/MONITORA DE INFORMATICA", 74.91],
+["2i", "MONITOR/MONITORA DE INFORMATICA CIS", 74.91],
+["2i", "JEFE/JEFA DE OFICINA DE APOYO CIS", 116.26],
+["2i", "APOYO DE OFICINA CIS", 116.26],
+["2i", "JEFE/JEFA DE OFICINA DE AREA MIXTA", 63.52],
+["2i", "JEFE/JEFA DE OFICINA DE AREA MIXTA DOS", 63.52],
+["2i", "GENERICO AREA MIXTA", 63.51],
+["2i", "COORDINADOR/COORDINADORA DE SERVICIOS CIS", 63.46],
+["2i", "COORDINADOR/COORDINADORA SISTEMAS DE CONTROL CIS", 63.46],
+["2i", "GENERICO AREA MIXTA DE CIS", 63.51],
+["2i", "JEFE/JEFA DE GABINETE DE DIRECTOR", 61.9],
+["2i", "JEFE/JEFA DE OFICINA", 60.62],
+["2i", "ESPECIALISTA DE OFICINAS", 33.82],
+["2i", "ENCARGADO/ENCARGADA DE AREA ADMINISTRATIVA", 33.76],
+["2i", "OFICINA GENERICO", 33.76],
+["2i", "OFICINA GENERICO (R.D.89/2001)", 33.76]
 ];
-// Bloque de cada centro: [Centro, Bloque]
+
+// Bloque CEXP de cada centro: [Centro, Bloque]
 const DATOS_CEXP_CENTROS = [
-["Centro Penitenciario de Palma de Mallorca", "1.1i"],
-["CIS Joaquín Ruiz-Giménez", "2i"],
-["Centro Penitenciario de Ibiza", "2i"],
-["Centro Penitenciario de Menorca", "2i"],
-["Centro Penitenciario de Ceuta", "2.2i"],
-["Centro Penitenciario de Melilla", "2.2i"],
-["Centro Penitenciario de Las Palmas", "1.1i"],
-["Centro Penitenciario Las Palmas II", "1.1i"],
-["Centro Penitenciario Tenerife II–El Rosario", "1.1i"],
-["CIS Mercedes Pinto", "2i"],
-["Centro Penitenciario de Arrecife", "2.2i"],
-["Centro Penitenciario de Santa Cruz de La Palma", "2i"]
+["CENTRO PENITENCIARIO DE LAS PALMAS", "1.1i"],
+["CENTRO PENITENCIARIO DE PALMA DE MALLORCA", "1.1i"],
+["CENTRO PENITENCIARIO LAS PALMAS II", "1.1i"],
+["CENTRO PENITENCIARIO TENERIFE II - EL ROSARIO", "1.1i"],
+["CENTRO PENITENCIARIO DE ARRECIFE", "2.2i"],
+["CENTRO PENITENCIARIO DE CEUTA", "2.2i"],
+["CENTRO PENITENCIARIO DE MELILLA", "2.2i"],
+["CENTRO PENITENCIARIO DE IBIZA", "2i"],
+["CENTRO PENITENCIARIO DE SANTA CRUZ DE LA PALMA", "2i"],
+["CENTRO PENITENCIARIO MENORCA", "2i"],
+["CIS JOAQUIN RUIZ-GIMENEZ", "2i"],
+["CIS MERCEDES PINTO", "2i"]
 ];
 
 // ===== DATOS: CUOTAS RGSS (a cargo del funcionario, sobre la base de cotización) =====
@@ -3524,21 +3617,15 @@ const BASE_IRPF = 'devengado';      // Base del IRPF: 'devengado' = total deveng
 const MESES_EXTRA = [6, 12];        // Meses con paga extra (junio y diciembre)
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 const COL_GRUPO = {A1:1, A2:2, C1:3, C2:4, E:5};   // columna de cada grupo en la tabla de residencia
-const COL_BLOQUE = {'1.1i':1, '2i':2, '2.2i':3};   // columna de cada bloque en la tabla de CEXP
 
-// Tipo de puesto (tabla CEXP) a partir del nombre oficial del puesto (texto normalizado)
-const CEXP_TIPOS = [
-  [/^jefe \/ jefa de servicios( cis)?$/, 'Jefe/a de Servicios'],
-  [/^coordinador \/ coordinadora de servicios de interior$/, 'Coordinador/a de Servicios de Interior'],
-  [/^encargado \/ encargada de departamento de vigilancia interior( cis)?$/, 'Encargado/a de Departamento V1'],
-  [/^servicio interior de vigilancia( cis)?$/, 'Servicio Interior de Vigilancia —V1—'],
-  [/^servicio interior de vigilancia dos(\s*-\s*cis)?$/, 'Servicio Interior de Vigilancia Dos —V2—'],
-  [/^enfermero \/ enfermera( de cis)?$/, 'Enfermero/a'],
-  [/^educador \/ educadora( de cis)?$/, 'Educador/a'],
-  [/^generico area mixta( de cis)?$/, 'Genérico Área Mixta'],
-  [/^jefe \/ jefa de oficinas?( de cis| de apoyo cis)?$/, 'Jefe/a de Oficina'],
-  [/^oficina generico( de cis)?$/, 'Oficina Genérico']
-];
+// Equivalencias entre el nombre oficial del puesto (normalizado) y el nombre usado en la tabla CEXP
+const CEXP_ALIAS = {
+  'encargado/encargada de departamento de vigilancia interior': ['encargado/encargada de departamento de v1', 'encargado/encargada de departamento v1'],
+  'encargado/encargada de departamento de vigilancia interior cis': ['encargado/encargada de vigilancia cis', 'encargado/encargada vigilancia cis'],
+  'encargado/encargada de servicio de vigilancia interior dos': ['encargado/encargada de servicio de v2'],
+  'jefe/jefa de oficinas': ['jefe/jefa de oficina'],
+  'coordinador/coordinadora de sistemas de control cis': ['coordinador/coordinadora sistemas de control cis']
+};
 // Reglas de productividad (sobre el nombre normalizado del puesto)
 const PROD_REGLAS = {
   jefes: /^jefe \/ jefa de (servicios( cis| de informacion y control operativo)?|servicio medico|gabinete de director.*|servicio de informacion y control operativo|servicio de gestion de penas y medidas alternativas)$/
@@ -3580,7 +3667,14 @@ const porCentro = (tabla, centro) => tabla.find(r => clave(r[0]) === clave(centr
 /* ==========================================================================
    CÁLCULO (sin nada de interfaz)
    ========================================================================== */
-function tipoCexp(puesto){ const p = norm(puesto); const t = CEXP_TIPOS.find(([re]) => re.test(p)); return t ? t[1] : null; }
+const cexpClave = s => norm(s).replace(/\s*\/\s*/g, '/').replace(/^puesto de trabajo /, '').replace(/r\.d\. ?89/, 'r.d.89');
+const CEXP_IDX = new Map();
+for (const [b, p, v] of DATOS_CEXP) { const k = b + '|' + cexpClave(p); if (!CEXP_IDX.has(k)) CEXP_IDX.set(k, v); }
+function buscarCexp(bloque, puesto){
+  const c = cexpClave(puesto);
+  for (const k of [c, ...(CEXP_ALIAS[c] || [])]) if (CEXP_IDX.has(bloque + '|' + k)) return CEXP_IDX.get(bloque + '|' + k);
+  return null;
+}
 
 function calcularProductividad(centro, puesto, avisos){
   const p = norm(puesto), cl = DATOS_PROD_CLASIF.find(r => clave(r[0]) === clave(centro));
@@ -3611,6 +3705,7 @@ function calcularPagaExtra(ctx){
 
 function calcular(f){
   const avisos = [], dev = [];
+  const veces = MESES_EXTRA.includes(f.mes) ? 2 : 1;   // junio y diciembre: CEXP, MUFACE, RGSS y Clases Pasivas se cobran/descuentan dos veces
   const g = DATOS_GRUPOS.find(r => r[0] === f.grupo);
   // Destino: el mayor entre el nivel consolidado y el del puesto. Específico: siempre el del puesto.
   const nivelDestino = Math.max(f.nivel, f.nivelPuesto);
@@ -3643,10 +3738,11 @@ function calcular(f){
     const inc = rt ? r2(rt[col] * f.trienios) : 0;
     if (inc > 0) dev.push({c:'Trienios por residencia', i:inc, d:f.trienios + ' × ' + euros(rt[col])});
   }
-  const bloque = porCentro(DATOS_CEXP_CENTROS, f.centro), tipo = tipoCexp(f.puesto);
+  // Extrapeninsularidad (CEXP): importe mensual a 14 pagas; en junio y diciembre se cobra doble
+  const bloque = porCentro(DATOS_CEXP_CENTROS, f.centro);
   if (bloque) {
-    const fila = tipo && DATOS_CEXP_PUESTOS.find(r => norm(r[0]) === norm(tipo));
-    if (fila) dev.push({c:'Extrapeninsularidad (CEXP)', i:fila[COL_BLOQUE[bloque[1]]], d:tipo + ' · bloque ' + bloque[1]});
+    const imp = buscarCexp(bloque[1], f.puesto);
+    if (imp != null) dev.push({c:'Extrapeninsularidad (CEXP)', i:r2(imp * veces), d:'Bloque ' + bloque[1] + (veces > 1 ? ' · ×2 (paga extra)' : '')});
     else avisos.push('No hay CEXP en las tablas para este puesto.');
   }
 
@@ -3660,7 +3756,6 @@ function calcular(f){
   const ded = [];
   const baseIrpf = BASE_IRPF === 'devengado' ? totDev : totDev;
   ded.push({c:'IRPF', i:r2(baseIrpf * f.irpf / 100), d:f.irpf.toLocaleString('es-ES') + ' % sobre ' + euros(baseIrpf)});
-  const veces = MESES_EXTRA.includes(f.mes) ? 2 : 1;   // en junio y diciembre MUFACE, RGSS y Clases Pasivas se descuentan dos veces
   const x2 = veces > 1 ? ' · ×2 (paga extra)' : '';
   if (f.regimen === 'RGSS') {
     DATOS_RGSS.forEach(([n,t]) => ded.push({c:'RGSS · ' + n, i:r2(base * t * veces), d:pc(t) + ' sobre ' + euros(r2(base)) + x2}));
