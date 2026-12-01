@@ -96,7 +96,7 @@ footer strong{color:#fff}
       <span class="err" id="e-grupo"></span></div>
     <div class="campo"><label for="tipopersonal">Tipo de personal</label>
       <button type="button" class="pick vacio" id="tipopersonal" data-ph="Toca para elegir" data-titulo="Tipo de personal"></button>
-      <div class="ayuda">Determina si te corresponde la productividad por absentismo.</div>
+      <div class="ayuda">Determina si te corresponde la productividad de mejora del servicio.</div>
       <span class="err" id="e-tipopersonal"></span></div>
     <div class="fila">
       <div class="campo"><label for="trienios">Número de trienios</label>
@@ -109,12 +109,20 @@ footer strong{color:#fff}
       <input id="cpersonal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00">
       <div class="ayuda">Importe mensual que figura en tu nómina como complemento personal. Si no tienes, pon 0.</div>
       <span class="err" id="e-cpersonal"></span></div>
+    <div class="campo"><label for="ajusteprod">Ajuste de productividad (€)</label>
+      <input id="ajusteprod" type="number" inputmode="decimal" step="0.01" placeholder="0,00">
+      <div class="ayuda">Opcional. Un importe positivo se suma a los devengos y uno negativo (con signo −) se resta. Déjalo vacío si no tienes ajuste.</div>
+      <span class="err" id="e-ajusteprod"></span></div>
   </fieldset>
 
   <fieldset><legend><span>3</span>Deducciones</legend>
     <div class="campo"><label for="regimen">Régimen de Seguridad Social</label>
       <button type="button" class="pick vacio" id="regimen" data-ph="Toca para elegir" data-titulo="Seguridad Social"></button>
       <span class="err" id="e-regimen"></span></div>
+    <div class="campo" id="c-tipocc" hidden><label for="tipocc">Tipo de cotización por contingencias comunes (RGSS)</label>
+      <button type="button" class="pick vacio" id="tipocc" data-ph="Toca para elegir" data-titulo="Contingencias comunes"></button>
+      <div class="ayuda">Elige el tipo que figura en tu nómina.</div>
+      <span class="err" id="e-tipocc"></span></div>
     <div class="campo"><label for="irpf">Porcentaje de IRPF</label>
       <div class="pct"><input id="irpf" type="number" inputmode="decimal" min="0" max="50" step="0.01" placeholder="0,00"><b>%</b></div>
       <div class="ayuda">Lo encontrarás en tu nómina real. La cuota de Seguridad Social y MUFACE se calculan automáticamente.</div>
@@ -3423,30 +3431,40 @@ const DATOS_PROD_DIRECTIVOS = [
 ["C", "2.2", "SUBDIRECTOR / SUBDIRECTORA DE SEGURIDAD", 481.13]
 ];
 
-// ===== DATOS: RESIDENCIA (mensual) =====
-// [Centro, A1, A2, C1, C2, E]
+// ===== DATOS: RESIDENCIA POR ZONA (mensual) =====
+// [Zona, A1, A2, C1, C2]
 const DATOS_RESIDENCIA = [
-["CENTRO PENITENCIARIO DE PALMA DE MALLORCA", 214.61, 175.41, 144.61, 119.22, 105.31],
-["CIS JOAQUIN RUIZ-GIMENEZ", 214.61, 175.41, 144.61, 119.22, 105.31],
-["CENTRO PENITENCIARIO DE IBIZA", 697.67, 502.35, 405.1, 297.91, 263.12],
-["CENTRO PENITENCIARIO MENORCA", 697.67, 502.35, 405.1, 297.91, 263.12],
-["CENTRO PENITENCIARIO DE CEUTA", 844.7, 628.78, 512.69, 338.18, 299.81],
-["CENTRO PENITENCIARIO DE MELILLA", 844.7, 628.78, 512.69, 338.18, 299.81],
-["CENTRO PENITENCIARIO DE LAS PALMAS", 143.07, 116.92, 96.41, 79.45, 70.17],
-["CENTRO PENITENCIARIO LAS PALMAS II", 143.07, 116.92, 96.41, 79.45, 70.17],
-["CENTRO PENITENCIARIO TENERIFE II - EL ROSARIO", 143.07, 116.92, 96.41, 79.45, 70.17],
-["CIS MERCEDES PINTO", 143.07, 116.92, 96.41, 79.45, 70.17],
-["CENTRO PENITENCIARIO DE ARRECIFE", 465.27, 334.99, 270.12, 198.63, 175.43],
-["CENTRO PENITENCIARIO DE SANTA CRUZ DE LA PALMA", 465.27, 334.99, 270.12, 198.63, 175.43]
+["GRAN CANARIA Y TENERIFE", 214.62, 175.38, 144.62, 119.19],
+["OTRAS ISLAS Y ARCHIPIÉLAGO CANARIO", 697.68, 502.34, 405.1, 297.9],
+["MALLORCA", 115.01, 92.49, 80.51, 53.39],
+["ILLES BALEARS EXCEPTO MALLORCA", 127.33, 110.99, 101.42, 68.61],
+["VALLE DE ARÁN", 104.79, 75.48, 60.89, 38.92],
+["CEUTA Y MELILLA", 1102.56, 820.77, 669.24, 441.47]
 ];
-// Incremento mensual POR TRIENIO (Canarias): [Centro, A1, A2, C1, C2, E]
+// Incremento mensual POR TRIENIO reconocido en cada subgrupo: [Zona, A1, A2, C1, C2]
 const DATOS_RESIDENCIA_TRIENIO = [
-["CENTRO PENITENCIARIO DE LAS PALMAS", 30.2967, 23.4758, 19.1, 13.03, 9.8267],
-["CENTRO PENITENCIARIO LAS PALMAS II", 30.2967, 23.4758, 19.1, 13.03, 9.8267],
-["CENTRO PENITENCIARIO TENERIFE II - EL ROSARIO", 30.2967, 23.4758, 19.1, 13.03, 9.8267],
-["CIS MERCEDES PINTO", 30.2967, 23.4758, 19.1, 13.03, 9.8267],
-["CENTRO PENITENCIARIO DE ARRECIFE", 30.2967, 23.4758, 19.1, 13.03, 9.8267],
-["CENTRO PENITENCIARIO DE SANTA CRUZ DE LA PALMA", 30.2967, 23.4758, 19.1, 13.03, 9.8267]
+["GRAN CANARIA Y TENERIFE", 0, 0, 0, 0],
+["OTRAS ISLAS Y ARCHIPIÉLAGO CANARIO", 46.65, 35.28, 28.71, 19.6],
+["MALLORCA", 0, 0, 0, 0],
+["ILLES BALEARS EXCEPTO MALLORCA", 0, 0, 0, 0],
+["VALLE DE ARÁN", 0, 0, 0, 0],
+["CEUTA Y MELILLA", 66.73, 50.94, 40.86, 27.52]
+];
+
+// Zona de residencia de cada centro: [Centro, Zona]
+const DATOS_RESIDENCIA_CENTROS = [
+["CENTRO PENITENCIARIO DE LAS PALMAS", "GRAN CANARIA Y TENERIFE"],
+["CENTRO PENITENCIARIO LAS PALMAS II", "GRAN CANARIA Y TENERIFE"],
+["CENTRO PENITENCIARIO TENERIFE II - EL ROSARIO", "GRAN CANARIA Y TENERIFE"],
+["CIS MERCEDES PINTO", "GRAN CANARIA Y TENERIFE"],
+["CENTRO PENITENCIARIO DE ARRECIFE", "OTRAS ISLAS Y ARCHIPIÉLAGO CANARIO"],
+["CENTRO PENITENCIARIO DE SANTA CRUZ DE LA PALMA", "OTRAS ISLAS Y ARCHIPIÉLAGO CANARIO"],
+["CENTRO PENITENCIARIO DE PALMA DE MALLORCA", "MALLORCA"],
+["CIS JOAQUIN RUIZ-GIMENEZ", "MALLORCA"],
+["CENTRO PENITENCIARIO DE IBIZA", "ILLES BALEARS EXCEPTO MALLORCA"],
+["CENTRO PENITENCIARIO MENORCA", "ILLES BALEARS EXCEPTO MALLORCA"],
+["CENTRO PENITENCIARIO DE CEUTA", "CEUTA Y MELILLA"],
+["CENTRO PENITENCIARIO DE MELILLA", "CEUTA Y MELILLA"]
 ];
 
 // ===== DATOS: EXTRAPENINSULARIDAD CEXP 2026 (importe mensual, 14 pagas; en junio y diciembre se cobra doble) =====
@@ -3582,8 +3600,6 @@ const DATOS_CEXP_CENTROS = [
 // [Concepto, Tipo]
 const DATOS_RGSS = [
 ["Contingencias comunes", 0.047],
-["Desempleo", 0.0155],
-["Formación Profesional", 0.001],
 ["MEI", 0.0015]
 ];
 
@@ -3609,6 +3625,13 @@ const DATOS_CLASES_PASIVAS = [
 ["E", 48.13]
 ];
 
+// ===== DATOS: RGSS · TIPO DE CONTINGENCIAS COMUNES (a elegir por el trabajador) =====
+// [Código, Descripción, Tipo en tanto por uno]
+const DATOS_RGSS_CC = [
+["ordinario", "4,70 % · Tipo ordinario del trabajador por contingencias comunes", 0.047],
+["excluidos", "4,3945 % · Funcionarios excluidos de IT, nacimiento y cuidado de menor, cuidado del lactante, riesgo en embarazo y lactancia", 0.043945]
+];
+
 /* ==========================================================================
    CONFIGURACIÓN DE CÁLCULO (fácil de modificar)
    ========================================================================== */
@@ -3616,7 +3639,7 @@ const PAGAS_ESPECIFICO = 14;        // El C. Específico de la tabla es anual: m
 const BASE_IRPF = 'devengado';      // Base del IRPF: 'devengado' = total devengado del mes
 const MESES_EXTRA = [6, 12];        // Meses con paga extra (junio y diciembre)
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const COL_GRUPO = {A1:1, A2:2, C1:3, C2:4, E:5};   // columna de cada grupo en la tabla de residencia
+const COL_GRUPO = {A1:1, A2:2, C1:3, C2:4};   // columna de cada grupo en la tabla de residencia (el grupo E no tiene datos)
 
 // Equivalencias entre el nombre oficial del puesto (normalizado) y el nombre usado en la tabla CEXP
 const CEXP_ALIAS = {
@@ -3630,7 +3653,7 @@ const CEXP_ALIAS = {
 const PROD_REGLAS = {
   jefes: /^jefe \/ jefa de (servicios( cis| de informacion y control operativo)?|servicio medico|gabinete de director.*|servicio de informacion y control operativo|servicio de gestion de penas y medidas alternativas)$/
 };
-// Tipos de personal (Instrucción de productividad, apartado segundo) y si perciben la productividad por absentismo
+// Tipos de personal (Instrucción de productividad, apartado segundo) y si perciben la productividad de mejora del servicio
 const TIPOS_PERSONAL = [
   {v:'carrera',  t:'Funcionario de carrera (no directivo)', abs:true},
   {v:'directivo',t:'Funcionario de carrera directivo (Dirección, Gerencia, Subdirección, Administración)', abs:false},
@@ -3639,7 +3662,7 @@ const TIPOS_PERSONAL = [
   {v:'practicas',t:'Funcionario en prácticas — con efectos económicos (más de 18 meses de prácticas y declarado apto)', abs:true},
   {v:'practicas0',t:'Funcionario en prácticas — sin efectos económicos todavía', abs:false}
 ];
-const SERVICIOS_CENTRALES = /^(d\.? ?g\.|s\.? ?g\.|secretaria|unidad de apoyo)/;   // la productividad por absentismo es solo para Servicios Periféricos
+const SERVICIOS_CENTRALES = /^(d\.? ?g\.|s\.? ?g\.|secretaria|unidad de apoyo)/;   // la productividad de mejora del servicio es solo para Servicios Periféricos
 const PROD_ABSENTISMO = DATOS_PROD_COLECTIVOS.find(r => /^Personal funcionario/.test(r[0]))[1];   // 113 € para todos, salvo pérdida por baja
 
 /* ==========================================================================
@@ -3726,18 +3749,23 @@ function calcular(f){
   const prod = calcularProductividad(f.centro, f.puesto, avisos);
   // Absentismo: la cobran todos, menos lo perdido por baja. Se suma a la productividad de mando (si el puesto la tiene).
   const tp = TIPOS_PERSONAL.find(x => x.v === f.tipo), central = SERVICIOS_CENTRALES.test(norm(f.centro));
-  if (tp.abs && !central) dev.push({c:'Productividad por absentismo', i:PROD_ABSENTISMO, d:'Importe íntegro (sin descuentos por baja)'});
-  else avisos.push(central ? 'La productividad por absentismo es solo para Servicios Periféricos; este destino no la percibe.' : 'Según la Instrucción de productividad, este tipo de personal no percibe la productividad por absentismo.');
+  if (tp.abs && !central) dev.push({c:'PRODUCTIVIDAD MEJORA DEL SERVICIO', i:PROD_ABSENTISMO, d:'Importe íntegro'});
+  else avisos.push(central ? 'La productividad de mejora del servicio es solo para Servicios Periféricos; este destino no la percibe.' : 'Según la Instrucción de productividad, este tipo de personal no percibe la productividad de mejora del servicio.');
   if (prod && prod.directivo && f.tipo !== 'directivo') avisos.push('Has elegido un puesto con productividad de dirección o administración pero no el tipo "directivo"; revisa el tipo de personal.');
   if (prod) dev.push({c:'Productividad de mando', i:prod.i, d:prod.d});
+  if (f.ajusteProd !== 0) dev.push({c:'Ajuste de productividad', i:r2(f.ajusteProd), d:f.ajusteProd > 0 ? 'Suma a los devengos' : 'Resta a los devengos'});
 
-  const rc = porCentro(DATOS_RESIDENCIA, f.centro);
-  if (rc) {
-    const col = COL_GRUPO[f.grupo], rt = porCentro(DATOS_RESIDENCIA_TRIENIO, f.centro);
-    dev.push({c:'Residencia', i:rc[col], d:'Grupo ' + f.grupo});
-    const inc = rt ? r2(rt[col] * f.trienios) : 0;
-    if (inc > 0) dev.push({c:'Trienios por residencia', i:inc, d:f.trienios + ' × ' + euros(rt[col])});
+  const zr = porCentro(DATOS_RESIDENCIA_CENTROS, f.centro);
+  if (zr) {
+    const col = COL_GRUPO[f.grupo], rc = DATOS_RESIDENCIA.find(r => r[0] === zr[1]), rt = DATOS_RESIDENCIA_TRIENIO.find(r => r[0] === zr[1]);
+    if (col == null) avisos.push('No hay complemento de residencia en las tablas para el grupo ' + f.grupo + '.');
+    else {
+      dev.push({c:'Residencia', i:rc[col], d:zr[1] + ' · grupo ' + f.grupo});
+      const inc = r2(rt[col] * f.trienios);
+      if (inc > 0) dev.push({c:'Trienios por residencia', i:inc, d:f.trienios + ' × ' + euros(rt[col])});
+    }
   }
+
   // Extrapeninsularidad (CEXP): importe mensual a 14 pagas; en junio y diciembre se cobra doble
   const bloque = porCentro(DATOS_CEXP_CENTROS, f.centro);
   if (bloque) {
@@ -3746,19 +3774,25 @@ function calcular(f){
     else avisos.push('No hay CEXP en las tablas para este puesto.');
   }
 
-  let base = sueldo + trienios + destino + especifico + (f.cpersonal || 0);      // base de cotización RGSS
-  if (MESES_EXTRA.includes(f.mes)) {
-    const extra = calcularPagaExtra({grupo:f.grupo, trienios:f.trienios, destino, especifico});
-    extra.forEach(e => dev.push(e));
-  }
+  // BASE REGULADORA RGSS = destino + específico + sueldo base + trienios + productividad + ajuste de productividad
+  //   + prorrata de las extras (destino, específico, sueldo base y trienios de la extra) × 2 ÷ 12
+  const extra = calcularPagaExtra({grupo:f.grupo, trienios:f.trienios, destino, especifico});
+  const prodTot = dev.filter(x => /^(Productividad|PRODUCTIVIDAD)/.test(x.c)).reduce((s,x) => s + x.i, 0);
+  const prorrata = r2(extra.reduce((s,x) => s + x.i, 0) * 2 / 12);
+  const base = r2(sueldo + trienios + destino + especifico + prodTot + f.ajusteProd + prorrata);
+  if (MESES_EXTRA.includes(f.mes)) extra.forEach(e => dev.push(e));
   const totDev = r2(dev.reduce((s,x) => s + x.i, 0));
 
   const ded = [];
   const baseIrpf = BASE_IRPF === 'devengado' ? totDev : totDev;
   ded.push({c:'IRPF', i:r2(baseIrpf * f.irpf / 100), d:f.irpf.toLocaleString('es-ES') + ' % sobre ' + euros(baseIrpf)});
+  // Doble descuento en junio y diciembre: MUFACE (ambos regímenes) y Clases Pasivas. El RGSS no se duplica (ya lleva la prorrata de las extras)
   const x2 = veces > 1 ? ' · ×2 (paga extra)' : '';
   if (f.regimen === 'RGSS') {
-    DATOS_RGSS.forEach(([n,t]) => ded.push({c:'RGSS · ' + n, i:r2(base * t * veces), d:pc(t) + ' sobre ' + euros(r2(base)) + x2}));
+    const cc = DATOS_RGSS_CC.find(x => x[0] === f.tipocc)[2];
+    const dBase = ' sobre base reguladora ' + euros(base) + ' (incluye prorrata de extras ' + euros(prorrata) + ')';
+    ded.push({c:'RGSS GENERAL - CONTINGENCIAS COMUNES', i:r2(base * cc), d:pc(cc) + dBase});
+    DATOS_RGSS.filter(r => !/contingencias comunes/i.test(r[0])).forEach(([n,t]) => ded.push({c:'RGSS · ' + n, i:r2(base * t), d:pc(t) + ' sobre base reguladora ' + euros(base)}));
   } else {
     const cp = DATOS_CLASES_PASIVAS.find(r => r[0] === f.grupo);
     if (cp) ded.push({c:'Clases Pasivas', i:r2(cp[1] * veces), d:'Grupo ' + f.grupo + x2}); else avisos.push('No se ha encontrado la cuota de Clases Pasivas del grupo ' + f.grupo + '.');
@@ -3804,6 +3838,7 @@ setOpc('nivel', Array.from({length:18}, (_, i) => 30 - i).map(n => ({v:n, t:'Niv
 setOpc('grupo', ['A1','A2','C1','C2','E'].map(g => ({v:g, t:g})));
 setOpc('mes', MESES.map((m, i) => ({v:i + 1, t:m})));
 setOpc('tipopersonal', TIPOS_PERSONAL.map(x => ({v:x.v, t:x.t})));
+setOpc('tipocc', DATOS_RGSS_CC.map(x => ({v:x[0], t:x[1]})));
 setOpc('regimen', [{v:'RGSS', t:'Régimen General de la Seguridad Social (RGSS)'}, {v:'CP', t:'Clases Pasivas'}]);
 
 function cargarPuestos(){
@@ -3820,6 +3855,7 @@ function cargarNiveles(){
   if (niv.length === 1) setPick('nivelpuesto', niv[0], 'Nivel ' + niv[0]);   // un solo nivel: no se pregunta
   $('c-nivelpuesto').hidden = niv.length < 2;
 }
+ALTA.regimen = () => { $('c-tipocc').hidden = $('regimen').value !== 'RGSS'; };
 ALTA.centro = cargarPuestos; ALTA.puesto = cargarNiveles;
 cargarPuestos();
 
@@ -3845,10 +3881,14 @@ function validar(){
   v.tipo = $('tipopersonal').value; if (!v.tipo) e.tipopersonal = 'Selecciona el tipo de personal.';
   const cpv = $('cpersonal').value.replace(',', '.'); v.cpersonal = Number(cpv);
   if (cpv === '' || isNaN(v.cpersonal) || v.cpersonal < 0) e.cpersonal = 'Introduce un importe (0 si no tienes).';
+  v.tipocc = $('tipocc').value;
+  const ajv = $('ajusteprod').value.replace(',', '.'); v.ajusteProd = ajv === '' ? 0 : Number(ajv);
+  if (isNaN(v.ajusteProd)) e.ajusteprod = 'Introduce un importe válido (puede ser negativo).';
   v.regimen = $('regimen').value; if (!v.regimen) e.regimen = 'Selecciona RGSS o Clases Pasivas.';
+  if (v.regimen === 'RGSS' && !v.tipocc) e.tipocc = 'Selecciona el tipo de cotización.';
   const s = $('sindical').value.replace(',', '.'); v.sindical = Number(s);
   if (s === '' || isNaN(v.sindical) || v.sindical < 0) e.sindical = 'Introduce un importe (0 si no eres afiliado).';
-  for (const k of ['centro','puesto','nivelpuesto','nivel','grupo','tipopersonal','trienios','mes','regimen','cpersonal','irpf','sindical']) $('e-' + k).textContent = e[k] || '';
+  for (const k of ['centro','puesto','nivelpuesto','nivel','grupo','tipopersonal','trienios','mes','regimen','tipocc','cpersonal','ajusteprod','irpf','sindical']) $('e-' + k).textContent = e[k] || '';
   const primero = Object.keys(e)[0];
   if (primero) { $(primero).focus(); return null; }
   return v;
@@ -3871,7 +3911,7 @@ function pintar(f, r){
     h += tabla('DEVENGOS', r.dev, r.totDev, 'TOTAL DEVENGADO') + tabla('DEDUCCIONES', r.ded, r.totDed, 'TOTAL DEDUCCIONES');
     h += `<div class="liq"><div><span>Total devengado</span><span>${euros(r.totDev)}</span></div><div><span>Total deducciones</span><span>${euros(r.totDed)}</span></div>
       <div class="big"><span>LÍQUIDO A PERCIBIR</span><span>${euros(r.liquido)}</span></div></div>
-      <p class="crit">Criterios: productividad por absentismo según el tipo de personal (importe íntegro, sin descuentos por baja) más la de mando si procede; C. Destino según el mayor entre nivel consolidado y nivel del puesto; C. Específico anual ÷ ${PAGAS_ESPECIFICO}; IRPF sobre el total devengado; RGSS (si procede) sobre sueldo base, trienios, destino, específico y complemento personal; Clases Pasivas y MUFACE, cuota mensual fija por grupo. En junio y diciembre MUFACE, RGSS y Clases Pasivas se descuentan dos veces. Información orientativa.</p>`;
+      <p class="crit">Criterios: productividad de mejora del servicio según el tipo de personal (importe íntegro) más la de mando si procede; C. Destino según el mayor entre nivel consolidado y nivel del puesto; C. Específico anual ÷ ${PAGAS_ESPECIFICO}; IRPF sobre el total devengado; RGSS sobre la base reguladora (destino, específico, sueldo base, trienios, productividad, ajuste de productividad y prorrata de las extras × 2 ÷ 12); Clases Pasivas y MUFACE, cuota mensual fija por grupo. En junio y diciembre se descuentan dos veces MUFACE y Clases Pasivas; el RGSS no se duplica. Información orientativa.</p>`;
   }
   h += `<div class="acc"><button type="button" class="prim" onclick="window.print()">Imprimir / Guardar PDF</button><button type="button" class="sec" id="nueva">Nueva consulta</button></div></div>`;
   const n = $('nomina'); n.innerHTML = h; n.style.display = 'block';
@@ -3880,7 +3920,7 @@ function pintar(f, r){
 }
 
 function nuevaConsulta(){
-  $('form').reset();
+  $('form').reset(); $('c-tipocc').hidden = true;
   document.querySelectorAll('.pick').forEach(b => setPick(b.id, '', ''));
   cargarPuestos();
   document.querySelectorAll('.err').forEach(s => s.textContent = '');
