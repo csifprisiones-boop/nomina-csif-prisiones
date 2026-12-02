@@ -4,12 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSIF PRISIONES · Nómina simulada</title>
-  <meta property="og:type" content="website">
-<meta property="og:title" content="Simulador de nómina · CSIF PRISIONES">
-<meta property="og:description" content="Calcula tu nómina en 1 minuto. Instituciones Penitenciarias.">
-<meta property="og:image" content="https://csifprisiones-boop.github.io/nomina-csif-prisiones/preview.jpg">
-<meta property="og:url" content="https://csifprisiones-boop.github.io/nomina-csif-prisiones/">
-<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--verde:#1a8f32;--verde-osc:#126a24;--negro:#0b0b0b;--amar:#f2c200;--gris:#f4f6f4;--borde:#d5dbd5;--txt:#1c1f1c;--err:#b3261e}
 *{box-sizing:border-box}
@@ -105,12 +99,14 @@ footer strong{color:#fff}
       <div class="ayuda">Determina si te corresponde la productividad de mejora del servicio.</div>
       <span class="err" id="e-tipopersonal"></span></div>
     <div class="fila">
-      <div class="campo"><label for="trienios">Número de trienios</label>
-        <input id="trienios" type="number" inputmode="numeric" min="0" max="20" step="1" placeholder="0">
-        <span class="err" id="e-trienios"></span></div>
+      <div class="campo"><label for="anio">Año de la nómina</label>
+        <button type="button" class="pick vacio" id="anio" data-ph="Toca para elegir el año" data-titulo="Año de la nómina"></button><span class="err" id="e-anio"></span></div>
       <div class="campo"><label for="mes">Mes de la nómina</label>
         <button type="button" class="pick vacio" id="mes" data-ph="Toca para elegir el mes" data-titulo="Mes de la nómina"></button><span class="err" id="e-mes"></span></div>
     </div>
+    <div class="campo"><label for="trienios">Número de trienios</label>
+      <input id="trienios" type="number" inputmode="numeric" min="0" max="20" step="1" placeholder="0">
+      <span class="err" id="e-trienios"></span></div>
     <div class="campo"><label for="cpersonal">Complemento personal (€ al mes)</label>
       <input id="cpersonal" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0,00">
       <div class="ayuda">Importe mensual que figura en tu nómina como complemento personal. Si no tienes, pon 0.</div>
@@ -3641,6 +3637,7 @@ const DATOS_RGSS_CC = [
 /* ==========================================================================
    CONFIGURACIÓN DE CÁLCULO (fácil de modificar)
    ========================================================================== */
+const INCREMENTO_2027 = 0.045;    // 4,5 % sobre todos los devengos de 2027 (excepto productividad mejora del servicio y ajuste de productividad)
 const PAGAS_ESPECIFICO = 14;        // El C. Específico de la tabla es anual: mensual = anual / 14 (12 mensualidades + 2 extras)
 const BASE_IRPF = 'devengado';      // Base del IRPF: 'devengado' = total devengado del mes
 const MESES_EXTRA = [6, 12];        // Meses con paga extra (junio y diciembre)
@@ -3725,8 +3722,8 @@ function calcularPagaExtra(ctx){
   const ex = DATOS_GRUPOS.find(g => g[0] === ctx.grupo + ' Extra');
   if (!ex) return [];
   return [
-    {c:'Paga extra · Sueldo base', i:ex[1]},
-    {c:'Paga extra · Trienios', i:r2(ex[2] * ctx.trienios), d:ctx.trienios + ' × ' + euros(ex[2])},
+    {c:'Paga extra · Sueldo base', i:r2(ex[1] * ctx.k)},
+    {c:'Paga extra · Trienios', i:r2(r2(ex[2] * ctx.k) * ctx.trienios), d:ctx.trienios + ' × ' + euros(r2(ex[2] * ctx.k))},
     {c:'Paga extra · Complemento de Destino', i:ctx.destino},
     {c:'Paga extra · Complemento Específico', i:ctx.especifico}
   ];
@@ -3734,6 +3731,7 @@ function calcularPagaExtra(ctx){
 
 function calcular(f){
   const avisos = [], dev = [];
+  const k = f.anio === 2027 ? 1 + INCREMENTO_2027 : 1;   // coeficiente de actualización de los devengos
   const veces = MESES_EXTRA.includes(f.mes) ? 2 : 1;   // junio y diciembre: CEXP, MUFACE, RGSS y Clases Pasivas se cobran/descuentan dos veces
   const g = DATOS_GRUPOS.find(r => r[0] === f.grupo);
   // Destino: el mayor entre el nivel consolidado y el del puesto. Específico: siempre el del puesto.
@@ -3745,20 +3743,21 @@ function calcular(f){
   if (espAnual == null) avisos.push('No se ha encontrado el Complemento Específico para esta combinación.');
   if (!g || !d || espAnual == null) return {avisos};
 
-  const sueldo = g[1], trienios = r2(g[2] * f.trienios), destino = d[1], especifico = r2(espAnual / PAGAS_ESPECIFICO);
+  const trienioUnit = r2(g[2] * k), espAnualK = r2(espAnual * k);
+  const sueldo = r2(g[1] * k), trienios = r2(trienioUnit * f.trienios), destino = r2(d[1] * k), especifico = r2(espAnualK / PAGAS_ESPECIFICO);
   dev.push({c:'Sueldo base', i:sueldo, d:'Grupo ' + f.grupo});
-  dev.push({c:'Trienios', i:trienios, d:f.trienios + ' × ' + euros(g[2])});
+  dev.push({c:'Trienios', i:trienios, d:f.trienios + ' × ' + euros(trienioUnit)});
   dev.push({c:'Complemento de Destino', i:destino, d:'Nivel ' + nivelDestino + (nivelDestino === f.nivel ? ' (consolidado)' : ' (nivel del puesto)')});
-  dev.push({c:'Complemento Específico', i:especifico, d:'Nivel del puesto ' + f.nivelPuesto + ' · anual ' + euros(espAnual) + ' ÷ ' + PAGAS_ESPECIFICO});
+  dev.push({c:'Complemento Específico', i:especifico, d:'Nivel del puesto ' + f.nivelPuesto + ' · anual ' + euros(espAnualK) + ' ÷ ' + PAGAS_ESPECIFICO});
 
-  if (f.cpersonal > 0) dev.push({c:'Complemento personal', i:r2(f.cpersonal)});
+  if (f.cpersonal > 0) dev.push({c:'Complemento personal', i:r2(f.cpersonal * k)});
   const prod = calcularProductividad(f.centro, f.puesto, avisos);
   // Absentismo: la cobran todos, menos lo perdido por baja. Se suma a la productividad de mando (si el puesto la tiene).
   const tp = TIPOS_PERSONAL.find(x => x.v === f.tipo), central = SERVICIOS_CENTRALES.test(norm(f.centro));
-  if (tp.abs && !central) dev.push({c:'PRODUCTIVIDAD MEJORA DEL SERVICIO', i:PROD_ABSENTISMO, d:'Importe íntegro'});
+  if (tp.abs && !central) dev.push({c:'Productividad mejora del servicio', i:PROD_ABSENTISMO, d:'Importe íntegro'});
   else avisos.push(central ? 'La productividad de mejora del servicio es solo para Servicios Periféricos; este destino no la percibe.' : 'Según la Instrucción de productividad, este tipo de personal no percibe la productividad de mejora del servicio.');
   if (prod && prod.directivo && f.tipo !== 'directivo') avisos.push('Has elegido un puesto con productividad de dirección o administración pero no el tipo "directivo"; revisa el tipo de personal.');
-  if (prod) dev.push({c:'Productividad de mando', i:prod.i, d:prod.d});
+  if (prod) dev.push({c:'Productividad de mando', i:r2(prod.i * k), d:prod.d});
   if (f.ajusteProd !== 0) dev.push({c:'Ajuste de productividad', i:r2(f.ajusteProd), d:f.ajusteProd > 0 ? 'Suma a los devengos' : 'Resta a los devengos'});
 
   const zr = porCentro(DATOS_RESIDENCIA_CENTROS, f.centro);
@@ -3766,9 +3765,9 @@ function calcular(f){
     const col = COL_GRUPO[f.grupo], rc = DATOS_RESIDENCIA.find(r => r[0] === zr[1]), rt = DATOS_RESIDENCIA_TRIENIO.find(r => r[0] === zr[1]);
     if (col == null) avisos.push('No hay complemento de residencia en las tablas para el grupo ' + f.grupo + '.');
     else {
-      dev.push({c:'Residencia', i:rc[col], d:zr[1] + ' · grupo ' + f.grupo});
-      const inc = r2(rt[col] * f.trienios);
-      if (inc > 0) dev.push({c:'Trienios por residencia', i:inc, d:f.trienios + ' × ' + euros(rt[col])});
+      dev.push({c:'Residencia', i:r2(rc[col] * k), d:zr[1] + ' · grupo ' + f.grupo});
+      const resUnit = r2(rt[col] * k), inc = r2(resUnit * f.trienios);
+      if (inc > 0) dev.push({c:'Trienios por residencia', i:inc, d:f.trienios + ' × ' + euros(resUnit)});
     }
   }
 
@@ -3776,13 +3775,13 @@ function calcular(f){
   const bloque = porCentro(DATOS_CEXP_CENTROS, f.centro);
   if (bloque) {
     const imp = buscarCexp(bloque[1], f.puesto);
-    if (imp != null) dev.push({c:'Extrapeninsularidad (CEXP)', i:r2(imp * veces), d:'Bloque ' + bloque[1] + (veces > 1 ? ' · ×2 (paga extra)' : '')});
+    if (imp != null) dev.push({c:'Extrapeninsularidad (CEXP)', i:r2(r2(imp * k) * veces), d:'Bloque ' + bloque[1] + (veces > 1 ? ' · ×2 (paga extra)' : '')});
     else avisos.push('No hay CEXP en las tablas para este puesto.');
   }
 
   // BASE REGULADORA RGSS = destino + específico + sueldo base + trienios + productividad + ajuste de productividad
   //   + prorrata de las extras (destino, específico, sueldo base y trienios de la extra) × 2 ÷ 12
-  const extra = calcularPagaExtra({grupo:f.grupo, trienios:f.trienios, destino, especifico});
+  const extra = calcularPagaExtra({grupo:f.grupo, trienios:f.trienios, destino, especifico, k});
   const prodTot = dev.filter(x => /^(Productividad|PRODUCTIVIDAD)/.test(x.c)).reduce((s,x) => s + x.i, 0);
   const prorrata = r2(extra.reduce((s,x) => s + x.i, 0) * 2 / 12);
   const base = r2(sueldo + trienios + destino + especifico + prodTot + f.ajusteProd + prorrata);
@@ -3842,6 +3841,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarSelect
 setOpc('centro', [...IDX.keys()].sort().map(c => ({v:c, t:c})));
 setOpc('nivel', Array.from({length:18}, (_, i) => 30 - i).map(n => ({v:n, t:'Nivel ' + n})));
 setOpc('grupo', ['A1','A2','C1','C2','E'].map(g => ({v:g, t:g})));
+setOpc('anio', [{v:2026, t:'2026'}, {v:2027, t:'2027 (devengos con +4,5 %)'}]);
 setOpc('mes', MESES.map((m, i) => ({v:i + 1, t:m})));
 setOpc('tipopersonal', TIPOS_PERSONAL.map(x => ({v:x.v, t:x.t})));
 setOpc('tipocc', DATOS_RGSS_CC.map(x => ({v:x[0], t:x[1]})));
@@ -3882,6 +3882,7 @@ function validar(){
   const t = $('trienios').value; v.trienios = Number(t);
   if (t === '' || !Number.isInteger(v.trienios) || v.trienios < 0 || v.trienios > 20) e.trienios = 'Introduce un número entero entre 0 y 20.';
   v.mes = parseInt($('mes').value, 10); if (isNaN(v.mes)) e.mes = 'Selecciona el mes.';
+  v.anio = parseInt($('anio').value, 10); if (isNaN(v.anio)) e.anio = 'Selecciona el año.';
   const i = $('irpf').value.replace(',', '.'); v.irpf = Number(i);
   if (i === '' || isNaN(v.irpf) || v.irpf < 0 || v.irpf > 50) e.irpf = 'Introduce un porcentaje entre 0 y 50.';
   v.tipo = $('tipopersonal').value; if (!v.tipo) e.tipopersonal = 'Selecciona el tipo de personal.';
@@ -3894,7 +3895,7 @@ function validar(){
   if (v.regimen === 'RGSS' && !v.tipocc) e.tipocc = 'Selecciona el tipo de cotización.';
   const s = $('sindical').value.replace(',', '.'); v.sindical = Number(s);
   if (s === '' || isNaN(v.sindical) || v.sindical < 0) e.sindical = 'Introduce un importe (0 si no eres afiliado).';
-  for (const k of ['centro','puesto','nivelpuesto','nivel','grupo','tipopersonal','trienios','mes','regimen','tipocc','cpersonal','ajusteprod','irpf','sindical']) $('e-' + k).textContent = e[k] || '';
+  for (const k of ['centro','puesto','nivelpuesto','nivel','grupo','tipopersonal','trienios','anio','mes','regimen','tipocc','cpersonal','ajusteprod','irpf','sindical']) $('e-' + k).textContent = e[k] || '';
   const primero = Object.keys(e)[0];
   if (primero) { $(primero).focus(); return null; }
   return v;
@@ -3909,7 +3910,7 @@ function tabla(titulo, items, total, etiqueta){
 function pintar(f, r){
   const logo = document.querySelector('.logo').src;
   const av = r.avisos.length ? `<div class="avisos"><strong>Avisos:</strong><ul>${r.avisos.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div>` : '';
-  let h = `<div class="nh"><img class="logo" alt="" src="${logo}"><div><h2>Nómina simulada · ${MESES[f.mes-1]}</h2><p>CSIF PRISIONES</p></div></div>
+  let h = `<div class="nh"><img class="logo" alt="" src="${logo}"><div><h2>Nómina simulada · ${MESES[f.mes-1]} ${f.anio}</h2><p>CSIF PRISIONES</p></div></div>
     <div class="sim">SIMULACIÓN SIN VALOR OFICIAL</div><div class="nb">${av}`;
   if (r.dev) {
     h += `<div class="datos"><div><span>Centro:</span> ${esc(f.centro)}</div><div><span>Puesto:</span> ${esc(f.puesto)}</div>
@@ -3917,7 +3918,7 @@ function pintar(f, r){
     h += tabla('DEVENGOS', r.dev, r.totDev, 'TOTAL DEVENGADO') + tabla('DEDUCCIONES', r.ded, r.totDed, 'TOTAL DEDUCCIONES');
     h += `<div class="liq"><div><span>Total devengado</span><span>${euros(r.totDev)}</span></div><div><span>Total deducciones</span><span>${euros(r.totDed)}</span></div>
       <div class="big"><span>LÍQUIDO A PERCIBIR</span><span>${euros(r.liquido)}</span></div></div>
-      <p class="crit">Criterios: productividad de mejora del servicio según el tipo de personal (importe íntegro) más la de mando si procede; C. Destino según el mayor entre nivel consolidado y nivel del puesto; C. Específico anual ÷ ${PAGAS_ESPECIFICO}; IRPF sobre el total devengado; RGSS sobre la base reguladora (destino, específico, sueldo base, trienios, productividad, ajuste de productividad y prorrata de las extras × 2 ÷ 12); Clases Pasivas y MUFACE, cuota mensual fija por grupo. En junio y diciembre se descuentan dos veces MUFACE y Clases Pasivas; el RGSS no se duplica. Información orientativa.</p>`;
+      <p class="crit">Criterios: ${f.anio === 2027 ? 'importes de 2027 = importes de 2026 + ' + (INCREMENTO_2027 * 100).toLocaleString('es-ES') + ' % en todos los devengos, salvo productividad mejora del servicio y ajuste de productividad; ' : ''}productividad de mejora del servicio según el tipo de personal (importe íntegro) más la de mando si procede; C. Destino según el mayor entre nivel consolidado y nivel del puesto; C. Específico anual ÷ ${PAGAS_ESPECIFICO}; IRPF sobre el total devengado; RGSS sobre la base reguladora (destino, específico, sueldo base, trienios, productividad, ajuste de productividad y prorrata de las extras × 2 ÷ 12); Clases Pasivas y MUFACE, cuota mensual fija por grupo. En junio y diciembre se descuentan dos veces MUFACE y Clases Pasivas; el RGSS no se duplica. Información orientativa.</p>`;
   }
   h += `<div class="acc"><button type="button" class="prim" onclick="window.print()">Imprimir / Guardar PDF</button><button type="button" class="sec" id="nueva">Nueva consulta</button></div></div>`;
   const n = $('nomina'); n.innerHTML = h; n.style.display = 'block';
