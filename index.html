@@ -4,12 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSIF PRISIONES · Nómina simulada</title>
-  <meta property="og:type" content="website">
-<meta property="og:title" content="Simulador de nómina · CSIF PRISIONES">
-<meta property="og:description" content="Calcula tu nómina en 1 minuto. Instituciones Penitenciarias.">
-<meta property="og:image" content="https://csifprisiones-boop.github.io/nomina-csif-prisiones/preview.jpg">
-<meta property="og:url" content="https://csifprisiones-boop.github.io/nomina-csif-prisiones/">
-<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--verde:#1a8f32;--verde-osc:#126a24;--negro:#0b0b0b;--amar:#f2c200;--gris:#f4f6f4;--borde:#d5dbd5;--txt:#1c1f1c;--err:#b3261e}
 *{box-sizing:border-box}
@@ -3668,8 +3662,8 @@ const TIPOS_PERSONAL = [
   {v:'directivo',t:'Funcionario de carrera directivo (Dirección, Gerencia, Subdirección, Administración)', abs:false},
   {v:'interino', t:'Funcionario interino (nombrado antes del 1/7/2019, o por más de 6 meses)', abs:true},
   {v:'interino6',t:'Funcionario interino nombrado desde el 1/7/2019 por 6 meses o menos', abs:false},
-  {v:'practicas',t:'Funcionario en prácticas — con efectos económicos (más de 18 meses de prácticas y declarado apto)', abs:true},
-  {v:'practicas0',t:'Funcionario en prácticas — sin efectos económicos todavía', abs:false}
+  {v:'practicas',t:'Funcionario en prácticas con efectos económicos (Ayudantes de II.PP.: prácticas de más de 12 meses, desde el mes decimotercero y declarado apto; otros Cuerpos penitenciarios: desde el mes siguiente a ser declarado apto)', abs:true},
+  {v:'practicas0',t:'Funcionario en prácticas sin efectos económicos todavía', abs:false}
 ];
 const SERVICIOS_CENTRALES = /^(d\.? ?g\.|s\.? ?g\.|secretaria|unidad de apoyo)/;   // la productividad de mejora del servicio es solo para Servicios Periféricos
 const PROD_ABSENTISMO = DATOS_PROD_COLECTIVOS.find(r => /^Personal funcionario/.test(r[0]))[1];   // 113 € para todos, salvo pérdida por baja
