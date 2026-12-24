@@ -4,14 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CSIF PRISIONES · Nómina simulada</title>
-<meta property="og:type" content="website">
-<meta property="og:title" content="Simulador de nómina · CSIF PRISIONES">
-<meta property="og:description" content="Calcula tu nómina en 1 minuto. Instituciones Penitenciarias.">
-<meta property="og:image" content="https://csifprisiones-boop.github.io/nomina-csif-prisiones/preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:url" content="https://csifprisiones-boop.github.io/nomina-csif-prisiones/">
-<meta name="twitter:card" content="summary_large_image">
 <style>
 :root{--verde:#1a8f32;--verde-osc:#126a24;--negro:#0b0b0b;--amar:#f2c200;--gris:#f4f6f4;--borde:#d5dbd5;--txt:#1c1f1c;--err:#b3261e}
 *{box-sizing:border-box}
@@ -92,6 +84,10 @@ footer strong{color:#fff}
       <button type="button" class="pick vacio" id="nivelpuesto" data-ph="Toca para elegir" data-titulo="Nivel del puesto"></button>
       <div class="ayuda">Este puesto existe con varios niveles en tu centro: elige el de tu plaza.</div>
       <span class="err" id="e-nivelpuesto"></span></div>
+    <div class="campo" id="c-espec" hidden><label for="espec">Complemento Específico de tu plaza</label>
+      <button type="button" class="pick vacio" id="espec" data-ph="Toca para ver las opciones" data-titulo="Complemento Específico"></button>
+      <div class="ayuda" id="ayuda-espec"></div>
+      <span class="err" id="e-espec"></span></div>
     <div class="campo"><label for="nivel">Nivel (consolidado o del puesto)</label>
       <button type="button" class="pick vacio" id="nivel" data-ph="Toca para elegir el nivel" data-titulo="Nivel (13 a 30)"></button>
       <div class="ayuda">Elige tu <strong>nivel consolidado</strong>. Si eres de nuevo ingreso, elige el nivel que cobras por el puesto desempeñado.</div>
@@ -3441,8 +3437,8 @@ const DATOS_PROD_DIRECTIVOS = [
 const DATOS_RESIDENCIA = [
 ["GRAN CANARIA Y TENERIFE", 214.62, 175.38, 144.62, 119.19],
 ["OTRAS ISLAS Y ARCHIPIÉLAGO CANARIO", 697.68, 502.34, 405.1, 297.9],
-["MALLORCA", 115.01, 92.49, 80.51, 53.39],
-["ILLES BALEARS EXCEPTO MALLORCA", 127.33, 110.99, 101.42, 68.61],
+["MALLORCA", 214.61, 175.41, 144.61, 53.39],
+["ILLES BALEARS EXCEPTO MALLORCA", 697.67, 502.35, 405.1, 68.61],
 ["VALLE DE ARÁN", 104.79, 75.48, 60.89, 38.92],
 ["CEUTA Y MELILLA", 1102.56, 820.77, 669.24, 441.47]
 ];
@@ -3688,7 +3684,8 @@ for (const [c,p,n,v] of DATOS_ESPECIFICO) {
   if (!IDX.has(c)) IDX.set(c, new Map());
   const pm = IDX.get(c);
   if (!pm.has(p)) pm.set(p, new Map());
-  if (!pm.get(p).has(n)) pm.get(p).set(n, v);
+  if (!pm.get(p).has(n)) pm.get(p).set(n, []);
+  if (!pm.get(p).get(n).includes(v)) pm.get(p).get(n).push(v);   // puede haber varios importes para la misma combinación
 }
 const buscarClave = (mapa, texto) => { const t = norm(texto); for (const k of mapa.keys()) if (norm(k) === t) return k; return null; };
 const porCentro = (tabla, centro) => tabla.find(r => clave(r[0]) === clave(centro));
@@ -3740,7 +3737,7 @@ function calcular(f){
   // Destino: el mayor entre el nivel consolidado y el del puesto. Específico: siempre el del puesto.
   const nivelDestino = Math.max(f.nivel, f.nivelPuesto);
   const d = DATOS_DESTINO.find(r => Number(r[0]) === nivelDestino);
-  const espAnual = IDX.get(f.centro).get(f.puesto).get(f.nivelPuesto);
+  const espAnual = f.especAnual;
   if (!g) avisos.push('No se ha encontrado el sueldo base del grupo ' + f.grupo + '.');
   if (!d) avisos.push('No se ha encontrado el Complemento de Destino del nivel ' + nivelDestino + '.');
   if (espAnual == null) avisos.push('No se ha encontrado el Complemento Específico para esta combinación.');
@@ -3852,20 +3849,38 @@ setOpc('regimen', [{v:'RGSS', t:'Régimen General de la Seguridad Social (RGSS)'
 
 function cargarPuestos(){
   const c = $('centro').value, p = $('puesto');
-  $('c-nivelpuesto').hidden = true; setOpc('nivelpuesto', []);
+  $('c-nivelpuesto').hidden = true; setOpc('nivelpuesto', []); actualizarEspec();
   p.disabled = !c; p.dataset.ph = c ? 'Toca para elegir el puesto' : 'Primero elige el centro';
   setOpc('puesto', c ? [...IDX.get(c).keys()].sort().map(x => ({v:x, t:x})) : []);
 }
 function cargarNiveles(){
   const c = $('centro').value, p = $('puesto').value;
-  if (!p) { $('c-nivelpuesto').hidden = true; setOpc('nivelpuesto', []); return; }
+  if (!p) { $('c-nivelpuesto').hidden = true; setOpc('nivelpuesto', []); actualizarEspec(); return; }
   const niv = [...IDX.get(c).get(p).keys()].sort((a, b) => b - a);
   setOpc('nivelpuesto', niv.map(n => ({v:n, t:'Nivel ' + n})));
   if (niv.length === 1) setPick('nivelpuesto', niv[0], 'Nivel ' + niv[0]);   // un solo nivel: no se pregunta
   $('c-nivelpuesto').hidden = niv.length < 2;
+  actualizarEspec();
+}
+// Importes de C. Específico posibles para el centro, puesto y nivel elegidos
+function especPosibles(){
+  const c = $('centro').value, p = $('puesto').value, n = parseInt($('nivelpuesto').value, 10);
+  const m = c && p && IDX.has(c) && IDX.get(c).get(p);
+  return m && !isNaN(n) ? (m.get(n) || []) : [];
+}
+// Si el puesto tiene varios Complementos Específicos distintos, se pide elegir uno (pantalla aparte)
+function actualizarEspec(){
+  const vals = especPosibles(), caja = $('c-espec');
+  if (vals.length > 1) {
+    const orden = [...vals].sort((a, b) => b - a);
+    setOpc('espec', orden.map(v => ({v:v, t:euros(v) + ' al año (' + euros(r2(v / PAGAS_ESPECIFICO)) + ' al mes)'})));
+    $('espec').dataset.titulo = 'Complemento Específico: ' + vals.length + ' opciones';
+    $('ayuda-espec').textContent = 'Este puesto tiene ' + vals.length + ' opciones de Complemento Específico en tu centro. Elige la de tu plaza.';
+    caja.hidden = false;
+  } else { setOpc('espec', []); caja.hidden = true; }
 }
 ALTA.regimen = () => { $('c-tipocc').hidden = $('regimen').value !== 'RGSS'; };
-ALTA.centro = cargarPuestos; ALTA.puesto = cargarNiveles;
+ALTA.centro = cargarPuestos; ALTA.puesto = cargarNiveles; ALTA.nivelpuesto = actualizarEspec;
 cargarPuestos();
 
 function validar(){
@@ -3880,6 +3895,11 @@ function validar(){
     const niv = [...IDX.get(v.centro).get(v.puesto).keys()];
     v.nivelPuesto = niv.length === 1 ? niv[0] : parseInt($('nivelpuesto').value, 10);
     if (isNaN(v.nivelPuesto)) e.nivelpuesto = 'Selecciona el nivel del puesto.';
+    else {
+      const vals = IDX.get(v.centro).get(v.puesto).get(v.nivelPuesto);
+      v.especAnual = vals.length === 1 ? vals[0] : parseFloat($('espec').value);
+      if (isNaN(v.especAnual)) e.espec = 'Elige una de las opciones de Complemento Específico.';
+    }
   }
   v.grupo = $('grupo').value; if (!v.grupo) e.grupo = 'Selecciona el grupo profesional.';
   const t = $('trienios').value; v.trienios = Number(t);
@@ -3898,7 +3918,7 @@ function validar(){
   if (v.regimen === 'RGSS' && !v.tipocc) e.tipocc = 'Selecciona el tipo de cotización.';
   const s = $('sindical').value.replace(',', '.'); v.sindical = Number(s);
   if (s === '' || isNaN(v.sindical) || v.sindical < 0) e.sindical = 'Introduce un importe (0 si no eres afiliado).';
-  for (const k of ['centro','puesto','nivelpuesto','nivel','grupo','tipopersonal','trienios','anio','mes','regimen','tipocc','cpersonal','ajusteprod','irpf','sindical']) $('e-' + k).textContent = e[k] || '';
+  for (const k of ['centro','puesto','nivelpuesto','espec','nivel','grupo','tipopersonal','trienios','anio','mes','regimen','tipocc','cpersonal','ajusteprod','irpf','sindical']) $('e-' + k).textContent = e[k] || '';
   const primero = Object.keys(e)[0];
   if (primero) { $(primero).focus(); return null; }
   return v;
